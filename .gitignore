@@ -1,0 +1,12 @@
+# Dirty Tarheel Fizz Co - Coming Soon
+
+Beautiful "coming soon" landing page for dirtytarheelfiz.com
+
+## Quick Deploy to AWS Amplify
+
+1. Push this repo to GitHub
+2. Connect to AWS Amplify Console
+3. Configure custom domain
+4. Launch!
+
+See README.md for detailed instructions.
