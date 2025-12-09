@@ -1,5 +1,5 @@
 // ==========================================
-// Email Form Handling
+// Email Form Handling with Formspree
 // ==========================================
 document.addEventListener('DOMContentLoaded', function () {
     const form = document.getElementById('notifyForm');
@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        // Simulate form submission (replace with actual backend integration)
+        // Submit to Formspree
         submitEmail(email);
     });
 
@@ -33,29 +33,47 @@ document.addEventListener('DOMContentLoaded', function () {
         submitBtn.textContent = 'Submitting...';
         submitBtn.disabled = true;
 
-        // Simulate API call (replace with actual endpoint)
-        setTimeout(() => {
-            // For now, just store in localStorage
-            // In production, send to your backend/email service
-            try {
-                let subscribers = JSON.parse(localStorage.getItem('dtf_subscribers') || '[]');
-
-                if (subscribers.includes(email)) {
-                    showMessage('You\'re already on the list!', 'error');
-                } else {
-                    subscribers.push(email);
-                    localStorage.setItem('dtf_subscribers', JSON.stringify(subscribers));
+        // Submit to Formspree
+        fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: {
+                'Accept': 'application/json'
+            }
+        })
+            .then(response => {
+                if (response.ok) {
                     showMessage('Thanks! We\'ll notify you when we launch! 🎉', 'success');
                     emailInput.value = '';
-                }
-            } catch (error) {
-                showMessage('Oops! Something went wrong. Please try again.', 'error');
-            }
 
-            // Reset button
-            submitBtn.textContent = originalText;
-            submitBtn.disabled = false;
-        }, 1000);
+                    // Also store locally for backup
+                    try {
+                        let subscribers = JSON.parse(localStorage.getItem('dtf_subscribers') || '[]');
+                        if (!subscribers.includes(email)) {
+                            subscribers.push(email);
+                            localStorage.setItem('dtf_subscribers', JSON.stringify(subscribers));
+                        }
+                    } catch (e) {
+                        // Silent fail for localStorage
+                    }
+                } else {
+                    response.json().then(data => {
+                        if (data.errors) {
+                            showMessage('Oops! ' + data.errors.map(e => e.message).join(', '), 'error');
+                        } else {
+                            showMessage('Oops! Something went wrong. Please try again.', 'error');
+                        }
+                    });
+                }
+            })
+            .catch(error => {
+                showMessage('Oops! Something went wrong. Please try again.', 'error');
+            })
+            .finally(() => {
+                // Reset button
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            });
     }
 
     function showMessage(message, type) {
